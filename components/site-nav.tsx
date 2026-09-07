@@ -12,11 +12,11 @@ const LINKS = [
 ]
 
 export function SiteNav() {
-  const [scrolled, setScrolled] = useState(false)
+  const [visible, setVisible] = useState(false)
   const [open, setOpen] = useState(false)
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 40)
+    const onScroll = () => setVisible(window.scrollY > window.innerHeight * 0.7)
     onScroll()
     window.addEventListener('scroll', onScroll, { passive: true })
     return () => window.removeEventListener('scroll', onScroll)
@@ -30,12 +30,12 @@ export function SiteNav() {
   }, [open])
 
   return (
-    <header className="fixed inset-x-0 top-0 z-50 px-4 pt-4">
-      <nav
-        className={`mx-auto flex max-w-6xl items-center justify-between rounded-full px-5 py-3 transition-all duration-500 ${
-          scrolled ? 'glass-dark shadow-lg shadow-black/30' : 'bg-transparent'
-        }`}
-      >
+    <header
+      className={`fixed inset-x-0 top-0 z-50 px-4 pt-4 transition-all duration-500 ${
+        visible ? 'translate-y-0 opacity-100' : '-translate-y-4 opacity-0 pointer-events-none'
+      }`}
+    >
+      <nav className="mx-auto flex max-w-6xl items-center justify-between rounded-full glass-dark px-5 py-3 shadow-lg shadow-black/30">
         <a href="#top" className="flex items-center gap-2">
           <TreePine className="size-5 text-amber" aria-hidden="true" />
           <span className="font-serif text-lg tracking-wide text-cream">Тихое&nbsp;Место</span>

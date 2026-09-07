@@ -1,76 +1,121 @@
 'use client'
 
-import { CalendarDays, Users, Flame, ArrowRight } from 'lucide-react'
+import { CalendarDays, Flame, Minus, Plus, ArrowRight } from 'lucide-react'
 import { useBooking, HOUSES } from './booking-context'
 
+function addDays(dateStr: string, days: number) {
+  if (!dateStr) return ''
+  const d = new Date(dateStr)
+  d.setDate(d.getDate() + days)
+  return d.toLocaleDateString('ru-RU', { day: 'numeric', month: 'short' })
+}
+
 export function QuickBooking() {
-  const { checkIn, setCheckIn, house, setHouse, tubEvenings, setTubEvenings, nights } = useBooking()
+  const {
+    checkIn,
+    setCheckIn,
+    nights,
+    house,
+    setHouse,
+    guests,
+    setGuests,
+    tubEvenings,
+    setTubEvenings,
+  } = useBooking()
   const tubOn = tubEvenings > 0
+  const { minGuests, maxGuests } = HOUSES[house]
 
   return (
-    <div className="mt-10 w-full max-w-3xl">
-      <div className="glass-dark rounded-3xl p-3 shadow-2xl shadow-black/40">
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-[1.2fr_1fr_auto]">
-          {/* Dates */}
-          <label className="flex flex-col gap-1 rounded-2xl bg-background/40 px-4 py-3 text-left">
-            <span className="flex items-center gap-1.5 text-[11px] uppercase tracking-wider text-moss">
-              <CalendarDays className="size-3.5" /> Заезд
-            </span>
+    <div className="relative z-30 border-t border-white/10 bg-black/40 px-4 py-4 backdrop-blur-xl sm:px-6 md:py-5">
+      <div className="mx-auto grid max-w-6xl grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-[1.1fr_1fr_1.3fr_0.9fr_auto] lg:items-center lg:gap-0 lg:divide-x lg:divide-white/10">
+        {/* Заезд / Выезд */}
+        <label className="flex flex-col gap-1 text-left lg:px-5">
+          <span className="flex items-center gap-1.5 text-[11px] uppercase tracking-wider text-white/60">
+            <CalendarDays className="size-3.5" /> Заезд / Выезд
+          </span>
+          <div className="flex items-center gap-2">
             <input
               type="date"
               value={checkIn}
               onChange={(e) => setCheckIn(e.target.value)}
-              className="bg-transparent text-sm text-cream outline-none [color-scheme:dark]"
+              className="bg-transparent text-sm text-white outline-none [color-scheme:dark]"
+              aria-label="Дата заезда"
             />
-          </label>
+            {checkIn && (
+              <span className="whitespace-nowrap text-sm text-white/50">→ {addDays(checkIn, nights)}</span>
+            )}
+          </div>
+        </label>
 
-          {/* House type */}
-          <label className="flex flex-col gap-1 rounded-2xl bg-background/40 px-4 py-3 text-left">
-            <span className="flex items-center gap-1.5 text-[11px] uppercase tracking-wider text-moss">
-              <Users className="size-3.5" /> Домик
-            </span>
-            <select
-              value={house}
-              onChange={(e) => setHouse(e.target.value as 'duo' | 'nest')}
-              className="bg-transparent text-sm text-cream outline-none [&>option]:bg-pine"
-            >
-              <option value="duo">Хижина для двоих · 2</option>
-              <option value="nest">Лесное Гнездо · 2–4</option>
-            </select>
-          </label>
-
-          <a
-            href="#book"
-            className="group flex items-center justify-center gap-2 rounded-2xl bg-amber px-6 py-3 text-sm font-semibold text-background transition-transform hover:scale-[1.02]"
+        {/* Домик */}
+        <label className="flex flex-col gap-1 text-left lg:px-5">
+          <span className="text-[11px] uppercase tracking-wider text-white/60">Домик</span>
+          <select
+            value={house}
+            onChange={(e) => setHouse(e.target.value as 'duo' | 'nest')}
+            className="bg-transparent text-sm text-white outline-none [&>option]:bg-pine"
           >
-            Проверить даты
-            <ArrowRight className="size-4 transition-transform group-hover:translate-x-1" />
-          </a>
-        </div>
+            <option value="duo">Хижина для двоих · 2 гостя</option>
+            <option value="nest">Лесное Гнездо для 4-х</option>
+          </select>
+        </label>
 
+        {/* SPA-чан */}
         <button
           type="button"
           onClick={() => setTubEvenings(tubOn ? 0 : Math.max(1, Math.min(nights, 1)))}
-          className="mt-2 flex w-full items-center gap-2 rounded-2xl px-4 py-2.5 text-left text-sm transition-colors hover:bg-background/30"
+          className="flex items-center gap-2.5 text-left lg:px-5"
           aria-pressed={tubOn}
         >
           <span
-            className={`flex size-5 items-center justify-center rounded-md border transition-colors ${
-              tubOn ? 'border-amber bg-amber text-background' : 'border-moss/50 text-transparent'
+            className={`flex size-5 shrink-0 items-center justify-center rounded-md border transition-colors ${
+              tubOn ? 'border-amber bg-amber text-background' : 'border-white/30 text-transparent'
             }`}
           >
             <Flame className="size-3.5" />
           </span>
-          <span className="text-foreground/85">
-            Добавить банный чан на дровах
-            <span className="text-moss"> · +4 500 ₽ за вечер</span>
+          <span className="text-sm text-white/85">
+            Горячий чан на дровах <span className="text-white/50">(+4 500 ₽)</span>
           </span>
         </button>
+
+        {/* Гости */}
+        <div className="flex flex-col gap-1 text-left lg:px-5">
+          <span className="text-[11px] uppercase tracking-wider text-white/60">Гости</span>
+          <div className="flex items-center gap-3">
+            <button
+              type="button"
+              onClick={() => setGuests(guests - 1)}
+              disabled={guests <= minGuests}
+              className="flex size-6 items-center justify-center rounded-full border border-white/25 text-white disabled:opacity-30"
+              aria-label="Уменьшить количество гостей"
+            >
+              <Minus className="size-3" />
+            </button>
+            <span className="w-4 text-center text-sm text-white">{guests}</span>
+            <button
+              type="button"
+              onClick={() => setGuests(guests + 1)}
+              disabled={guests >= maxGuests}
+              className="flex size-6 items-center justify-center rounded-full border border-white/25 text-white disabled:opacity-30"
+              aria-label="Увеличить количество гостей"
+            >
+              <Plus className="size-3" />
+            </button>
+          </div>
+        </div>
+
+        {/* CTA */}
+        <div className="lg:px-5">
+          <a
+            href="#book"
+            className="group flex w-full items-center justify-center gap-2 rounded-xl bg-cream px-8 py-3 text-sm font-semibold text-background shadow-lg transition-all hover:bg-white sm:w-auto"
+          >
+            Выбрать даты
+            <ArrowRight className="size-4 transition-transform group-hover:translate-x-1" />
+          </a>
+        </div>
       </div>
-      <p className="mt-3 text-xs text-moss">
-        {HOUSES[house].name} · от {new Intl.NumberFormat('ru-RU').format(HOUSES[house].price)} ₽ за
-        ночь · точная стоимость рассчитается ниже
-      </p>
     </div>
   )
 }
