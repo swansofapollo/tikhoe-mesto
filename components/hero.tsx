@@ -6,16 +6,9 @@ import { QuickBooking } from './quick-booking'
 export function Hero() {
   return (
     <section id="top" className="relative min-h-[100svh] w-full overflow-hidden">
-      {/* Ambient background */}
+      {/* Extra darkening so hero text stays legible over the page-wide forest background */}
       <div className="absolute inset-0 -z-10">
-        <div
-          className="absolute inset-0 animate-kenburns bg-cover bg-center"
-          style={{ backgroundImage: 'url(/images/hero-forest.jpg)' }}
-          role="img"
-          aria-label="Туманный сосновый лес на хребте над рекой на рассвете"
-        />
-        <div className="absolute inset-0 bg-gradient-to-b from-background/70 via-background/40 to-background" />
-        <div className="absolute inset-0 bg-background/25" />
+        <div className="absolute inset-0 bg-gradient-to-b from-background/60 via-background/35 to-background" />
       </div>
 
       <div className="mx-auto flex min-h-[100svh] max-w-6xl flex-col items-center justify-center px-5 pt-28 pb-40 text-center">

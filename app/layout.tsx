@@ -35,6 +35,15 @@ export default function RootLayout({
   return (
     <html lang="ru" className={`${playfair.variable} ${jakarta.variable} bg-background`}>
       <body className="antialiased font-sans">
+        <div className="fixed inset-0 -z-10">
+          <div
+            className="absolute inset-0 bg-cover bg-center bg-fixed"
+            style={{ backgroundImage: 'url(/images/hero-forest.jpg)' }}
+            role="img"
+            aria-label="Туманный сосновый лес на хребте над рекой"
+          />
+          <div className="absolute inset-0 bg-background/80" />
+        </div>
         {children}
         {process.env.NODE_ENV === 'production' && <Analytics />}
       </body>
